@@ -1,6 +1,5 @@
-import { Component, useEffect, useMemo, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, type ReactNode } from 'react'
 import { useApp } from '@/store'
-import { Scene } from '@/three/Scene'
 import { Topbar } from '@/components/Topbar'
 import { EnvironmentControls, Hero, Guide } from '@/components/Hud'
 import { HotspotPanel, OverviewModal } from '@/components/Panels'
@@ -13,6 +12,8 @@ import { Atmosphere, MusicPlayer, StudioExperiences } from '@/components/StudioP
 import { openStudioPlayer } from '@/music'
 import { navigateHome, pageFromHash } from '@/navigation'
 import { HOTSPOTS } from '@/three/hotspotConfig'
+
+const Scene = lazy(async () => ({ default: (await import('@/three/Scene')).Scene }))
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -46,12 +47,14 @@ function useStudioIntro(ready: boolean) {
     window.addEventListener('hashchange', skipOnNavigation)
 
     let canceled = false
+    let fadeTimer: number | undefined
     let removalTimer: number | undefined
     if (ready) {
       const letters = [...intro.querySelectorAll('.studio-intro-letter')]
-      const animations = letters.flatMap(letter => letter.getAnimations())
-      void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
-        if (canceled || !intro.isConnected) return
+      const animations = letters.flatMap(letter => letter.getAnimations?.() ?? [])
+      const fade = () => {
+        if (canceled || !intro.isConnected || intro.classList.contains('is-fading')) return
+        window.clearTimeout(fadeTimer)
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           intro.remove()
           return
@@ -60,11 +63,14 @@ function useStudioIntro(ready: boolean) {
         intro.setAttribute('aria-hidden', 'true')
         intro.inert = true
         removalTimer = window.setTimeout(() => intro.remove(), 520)
-      })
+      }
+      fadeTimer = window.setTimeout(fade, 1300)
+      void Promise.allSettled(animations.map(animation => animation.finished)).then(fade)
     }
 
     return () => {
       canceled = true
+      window.clearTimeout(fadeTimer)
       window.clearTimeout(removalTimer)
       window.removeEventListener('hashchange', skipOnNavigation)
     }
@@ -90,7 +96,7 @@ export default function App() {
   useEffect(() => {
     if (ready || fallback || !webgl) return
     const t = window.setTimeout(() => {
-      useApp.getState().setReady(true)
+      useApp.getState().setFallback(true)
     }, 8500)
     return () => window.clearTimeout(t)
   }, [fallback, ready, webgl])
@@ -131,7 +137,11 @@ export default function App() {
     <div className="site-shell">
       <section id="home" className="stage" aria-label="3D 个人工作室首页">
         <Atmosphere />
-        <SceneBoundary><Scene onReady={() => useApp.getState().setReady(true)} /></SceneBoundary>
+        <SceneBoundary>
+          <Suspense fallback={null}>
+            <Scene onReady={() => useApp.getState().setReady(true)} />
+          </Suspense>
+        </SceneBoundary>
         <Topbar />
         <EnvironmentControls />
         <Hero />

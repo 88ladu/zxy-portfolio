@@ -87,3 +87,23 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 22px; }
 @media (max-width: 760px) {
   .project-intro { grid-template-columns: 1fr; }
 }
+
+.project-list { padding-block: clamp(2rem, 5vw, 4rem); }
+.project-list h1 { margin: 0 0 2rem; }
+
+.project-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.project-list-grid a { display: block; text-decoration: none; }
+.project-list-grid a:first-child { grid-column: 1 / -1; }
+.project-list-grid img { aspect-ratio: 2; object-fit: cover; }
+.project-list-grid h2 { margin: .65rem 0 0; font-size: clamp(1.25rem, 2.5vw, 1.65rem); }
+.project-list-grid p { color: var(--muted); }
+.project-list-grid a:hover h2 { text-decoration: underline; text-underline-offset: .25em; }
+
+@media (max-width: 620px) {
+  .project-list-grid { grid-template-columns: minmax(0, 1fr); }
+}

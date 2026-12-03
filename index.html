@@ -72,19 +72,16 @@
       }
     }
 
-    .studio-intro-skip, .studio-intro-noscript {
+    .studio-intro-skip {
       position: absolute;
       inset-block-end: max(1.75rem, env(safe-area-inset-bottom));
       color: inherit;
       pointer-events: auto;
       font: .875rem/1.6 system-ui, sans-serif;
       text-underline-offset: .3em;
-    }
-
-    .studio-intro-skip {
       visibility: hidden;
       opacity: 0;
-      animation: studio-intro-show-skip 320ms ease 3400ms forwards;
+      animation: studio-intro-show-skip 320ms ease 1500ms forwards;
     }
 
     .studio-intro-skip:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
@@ -94,24 +91,43 @@
       to { opacity: 1; visibility: visible; }
     }
 
+    .studio-startup-fallback {
+      display: none;
+      min-height: 100vh;
+      box-sizing: border-box;
+      place-content: center;
+      justify-items: start;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: #f6f2e9;
+      color: #39302a;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+
+    #root:empty + .studio-startup-fallback { display: grid; }
+    .studio-startup-fallback h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.25rem); }
+    .studio-startup-fallback a { color: inherit; text-underline-offset: .3em; }
+
     @media (prefers-reduced-motion: reduce) {
       .studio-intro { transition: none; }
       .studio-intro-letter { animation: none; }
       .studio-intro-skip { animation-duration: 0ms; }
     }
   </style>
-  <noscript><style>.studio-intro-skip { display: none; }</style></noscript>
 </head>
 <body>
   <div id="root"></div>
+  <main class="studio-startup-fallback">
+    <h1>张芯瑜 · 作品集</h1>
+    <a href="%BASE_URL%projects/">查看图文作品集</a>
+  </main>
   <div id="studio-intro" class="studio-intro">
     <div role="status" aria-label="正在打开张芯瑜的个人作品集">
       <span class="studio-intro-word" aria-hidden="true">
         <span class="studio-intro-letter">h</span><span class="studio-intro-letter">e</span><span class="studio-intro-letter">l</span><span class="studio-intro-letter">l</span><span class="studio-intro-letter">o</span>
       </span>
     </div>
-    <a class="studio-intro-skip" href="#/portfolio">直接查看作品</a>
-    <noscript><a class="studio-intro-noscript" href="./projects/campus-landscape.html">直接查看作品</a></noscript>
+    <a class="studio-intro-skip" href="%BASE_URL%projects/">直接查看作品</a>
   </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
