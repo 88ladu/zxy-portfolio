@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f2e9;
+  --ink: #453a30;
+  --muted: #6d5c4d;
+  --rule: #d8cdbd;
+  --display-font: 'Songti SC', 'STSong', 'Noto Serif SC', serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.7 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+a { color: inherit; }
+a:focus-visible { outline: 2px solid #806347; outline-offset: 5px; }
+h1, h2, p, figure { margin: 0; }
+h1, h2 { font-family: var(--display-font); font-weight: 400; }
+img { display: block; width: 100%; height: auto; }
+
+.wrap {
+  width: min(1120px, calc(100% - clamp(32px, 10vw, 112px)));
+  margin-inline: auto;
+}
+
+.page-header, .page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 20px;
+  font-size: .875rem;
+}
+
+.page-header { border-bottom: 1px solid var(--rule); }
+.page-footer { border-top: 1px solid var(--rule); color: var(--muted); }
+.signature { text-decoration: none; letter-spacing: .06em; }
+.text-link { text-underline-offset: .3em; }
+
+.project-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  padding-block: clamp(44px, 7vw, 90px);
+}
+
+.category, .keywords, .award { color: var(--muted); font-size: .875rem; }
+h1 { margin-block: 8px 10px; font-size: clamp(2.1rem, 4.4vw, 3.6rem); line-height: 1.2; }
+.subtitle { font-family: var(--display-font); font-size: clamp(1.1rem, 2vw, 1.48rem); }
+.intro { margin-block: 18px; }
+.award { margin-top: 10px; }
+.award strong { margin-right: .45em; }
+.hero { border: 1px solid var(--rule); }
+
+.project-boards, .related {
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(32px, 6vw, 64px);
+}
+
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 22px; }
+.boards { display: grid; gap: clamp(24px, 4vw, 48px); }
+.boards figure { min-width: 0; }
+
+.boards figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 10px;
+  font-size: .9rem;
+}
+
+.boards figcaption a { color: var(--muted); text-underline-offset: .3em; }
+.board-image { display: block; border: 1px solid var(--rule); background: #fffcf6; }
+.board-image:hover { border-color: #806347; }
+
+.related div { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.related a { text-underline-offset: .35em; }
+
+@media (max-width: 760px) {
+  .project-intro { grid-template-columns: 1fr; }
+}

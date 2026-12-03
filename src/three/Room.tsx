@@ -9,6 +9,7 @@ import { palette } from './palette'
 import { dragState, useApp } from '@/store'
 import { GlbModel } from './GlbModel'
 import { assetPath } from '@/assetPath'
+import { portfolioProjects } from '@/data/portfolio'
 import { openStudioPlayer } from '@/music'
 import {
   artTexture,
@@ -37,7 +38,7 @@ export function Room() {
   const stop = (e: ThreeEvent<MouseEvent>) => e.stopPropagation()
   const openPortfolio = (e: ThreeEvent<MouseEvent>) => {
     stop(e)
-    if (interactive && !dragState.moved) { focus('gallery'); useApp.getState().setOverlay('case-preview') }
+    if (interactive && !dragState.moved) { focus('gallery'); useApp.getState().setOverlay('project-files') }
   }
   const playMusic = (e: ThreeEvent<MouseEvent>) => {
     stop(e)
@@ -225,14 +226,39 @@ function LeanArt({
 }
 
 function ProjectDisplay() {
+  return portfolioProjects.map(({ slug, title }, index) => (
+    <group key={slug} position={[index % 2 === 0 ? -.56 : .56, index < 2 ? .33 : -.28, .065]}>
+      <ProjectPrint cover={assetPath(`/projects/${slug}/cover.webp`)} />
+      <Html position={[0, -.23, .015]} center zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
+        <span className="display-label">{title}</span>
+      </Html>
+    </group>
+  ))
+}
+
+function ProjectPrint({ cover }: { cover: string }) {
   const [texture, setTexture] = useState<THREE.Texture | null>(null)
   useEffect(() => {
-    let disposed = false; let loaded: THREE.Texture | null = null
-    new THREE.TextureLoader().load(assetPath('/projects/798/hero-final.jpg'), t => {
-      if (disposed) {t.dispose();return}
-      t.colorSpace = THREE.SRGBColorSpace; loaded = t; setTexture(t)
+    let disposed = false
+    let loaded: THREE.Texture | null = null
+    new THREE.TextureLoader().load(cover, next => {
+      if (disposed) {
+        next.dispose()
+        return
+      }
+      next.colorSpace = THREE.SRGBColorSpace
+      loaded = next
+      setTexture(next)
     })
-    return () => {disposed = true;loaded?.dispose()}
-  }, [])
-  return <><mesh position={[-.56, .3, .065]}><planeGeometry args={[1.0, .5]} /><meshStandardMaterial map={texture} color={texture?'#ffffff':'#d8c6a6'} roughness={.85} /></mesh>{[[.56,.3],[-.56,-.3],[.56,-.3]].map(([x,y],i)=><group key={i} position={[x,y,.065]}><mesh><planeGeometry args={[1.0,.5]} /><meshStandardMaterial color="#eee4d3" roughness={.9}/></mesh><Html position={[0,0,.01]} center zIndexRange={[30,0]} style={{pointerEvents:'none'}}><span className="board-placeholder">PROJECT {String(i+2).padStart(2,'0')}<small>待补充</small></span></Html></group>)}<Html position={[-.56,-.04,.08]} center zIndexRange={[30,0]} style={{pointerEvents:'none'}}><span className="display-label">798 艺术节</span></Html></>
+    return () => {
+      disposed = true
+      loaded?.dispose()
+    }
+  }, [cover])
+  return (
+    <mesh>
+      <planeGeometry args={[1, .5]} />
+      <meshStandardMaterial map={texture} color={texture ? '#ffffff' : '#eee4d3'} roughness={.85} />
+    </mesh>
+  )
 }

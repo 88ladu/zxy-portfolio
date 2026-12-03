@@ -1,6 +1,5 @@
 import { useApp } from '@/store'
 import { useEffect, useState } from 'react'
-import { useProgress } from '@react-three/drei'
 import { navigateToPage, pageFromHash } from '@/navigation'
 const DAY_NIGHT = [{ id: 'noon', label: '日间' }, { id: 'night', label: '夜间' }] as const
 
@@ -92,34 +91,6 @@ export function EnvironmentControls() {
             {t.label}
           </button>
         ))}
-      </div>
-    </div>
-  )
-}
-
-export function Loader({ fading }: { fading: boolean }) {
-  const progress = useProgress((s) => s.progress)
-  const percent = Math.min(100, Math.max(0, Math.round(progress)))
-  const [slow, setSlow] = useState(false)
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSlow(true), 6500)
-    return () => window.clearTimeout(timer)
-  }, [])
-  return (
-    <div className={`loader${fading ? ' is-fading' : ''}`} aria-hidden={fading}>
-      <div className="loader-box">
-        <div className="loader-model" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="loader-name">
-          LOADING STUDIO <span>· {percent}%</span>
-        </div>
-        <div className="loader-progress" aria-hidden="true">
-          <span style={{ width: `${percent}%` }} />
-        </div>
-        <div className="loader-tip">{slow ? '模型较大，正在继续加载，请稍等 …' : '桌面文件 · 墙面作品 · 个人资料 …'}</div>
       </div>
     </div>
   )

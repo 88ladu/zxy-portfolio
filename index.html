@@ -1,1 +1,118 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="可以探索的三维个人工作室与作品集入口"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2ebdf'/%3E%3Cpath d='M6 22 16 8l10 14z' fill='%23c96a3e'/%3E%3Cpath d='M11 22l5-7 5 7z' fill='%2371815f'/%3E%3C/svg%3E"><title>个人工作室 · 3D 作品集</title><style>.initial-fallback{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f1e6;color:#33312c;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif}.initial-fallback-card{width:min(560px,calc(100% - 48px));padding:30px 32px;border:1px solid rgba(51,49,44,.14);border-radius:18px;background:rgba(253,250,243,.9);box-shadow:0 18px 48px rgba(43,38,28,.12)}.initial-fallback-brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800}.initial-fallback-dot{width:10px;height:10px;border-radius:50%;background:#c96a3e}.initial-fallback h1{margin:20px 0 8px;font-size:clamp(28px,5vw,42px);line-height:1.18}.initial-fallback p{margin:0;color:#6b675e;font-size:15px;line-height:1.8}.initial-fallback small{display:block;margin-top:18px;color:#8a8479;font-size:12px}</style></head><body><div id="root"><div class="initial-fallback"><div class="initial-fallback-card"><div class="initial-fallback-brand"><span class="initial-fallback-dot"></span><span>个人工作室 · PORTFOLIO 2026</span></div><h1>正在进入 3D 个人工作室</h1><p>如果页面停留太久，请刷新一次；网站会自动切换到图文版本，保证作品内容可以正常查看。</p><small>LOADING STUDIO</small></div></div></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="可以探索的三维个人工作室与作品集入口">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2ebdf'/%3E%3Cpath d='M6 22 16 8l10 14z' fill='%23c96a3e'/%3E%3Cpath d='M11 22l5-7 5 7z' fill='%2371815f'/%3E%3C/svg%3E">
+  <title>个人工作室 · 3D 作品集</title>
+  <link rel="preload" href="%BASE_URL%intro/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    if (location.hash && location.hash !== '#/') {
+      document.documentElement.classList.add('skip-studio-intro')
+    }
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Instrument Serif';
+      src: url('/intro/instrument-serif-italic.woff2') format('woff2');
+      font-style: italic;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    .studio-intro {
+      position: fixed;
+      z-index: 300;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 42%, #fdfaf4, #f2ebdf);
+      color: #39302a;
+      pointer-events: none;
+      transition: opacity 520ms cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .skip-studio-intro .studio-intro { display: none; }
+    .studio-intro.is-fading { opacity: 0; }
+
+    .studio-intro-word {
+      display: flex;
+      align-items: baseline;
+      margin: -.1em .09em 0 0;
+      padding: 0 .06em;
+      font: italic 400 clamp(6.7rem, 24vw, 18rem)/1 'Instrument Serif', Georgia, serif;
+      letter-spacing: -.02em;
+      user-select: none;
+    }
+
+    .studio-intro-letter {
+      display: block;
+      transform-origin: 35% 83%;
+      animation: studio-letter-unfold 740ms cubic-bezier(.2, .76, .25, 1) both;
+    }
+
+    .studio-intro-letter:nth-child(1) { animation-delay: 80ms; }
+    .studio-intro-letter:nth-child(2) { animation-delay: 190ms; }
+    .studio-intro-letter:nth-child(3) { animation-delay: 300ms; }
+    .studio-intro-letter:nth-child(4) { animation-delay: 410ms; }
+    .studio-intro-letter:nth-child(5) { animation-delay: 520ms; }
+
+    @keyframes studio-letter-unfold {
+      from {
+        opacity: 0;
+        clip-path: inset(-15% 100% -16% -20%);
+        transform: translate(-.09em, .13em) rotate(9deg) scaleX(.58);
+      }
+      35% { opacity: 1; }
+      to {
+        opacity: 1;
+        clip-path: inset(-15% -24% -16% -20%);
+        transform: translate(0, 0) rotate(0) scaleX(1);
+      }
+    }
+
+    .studio-intro-skip, .studio-intro-noscript {
+      position: absolute;
+      inset-block-end: max(1.75rem, env(safe-area-inset-bottom));
+      color: inherit;
+      pointer-events: auto;
+      font: .875rem/1.6 system-ui, sans-serif;
+      text-underline-offset: .3em;
+    }
+
+    .studio-intro-skip {
+      visibility: hidden;
+      opacity: 0;
+      animation: studio-intro-show-skip 320ms ease 3400ms forwards;
+    }
+
+    .studio-intro-skip:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+    .studio-intro.is-fading .studio-intro-skip { pointer-events: none; }
+
+    @keyframes studio-intro-show-skip {
+      to { opacity: 1; visibility: visible; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .studio-intro { transition: none; }
+      .studio-intro-letter { animation: none; }
+      .studio-intro-skip { animation-duration: 0ms; }
+    }
+  </style>
+  <noscript><style>.studio-intro-skip { display: none; }</style></noscript>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="studio-intro" class="studio-intro">
+    <div role="status" aria-label="正在打开张芯瑜的个人作品集">
+      <span class="studio-intro-word" aria-hidden="true">
+        <span class="studio-intro-letter">h</span><span class="studio-intro-letter">e</span><span class="studio-intro-letter">l</span><span class="studio-intro-letter">l</span><span class="studio-intro-letter">o</span>
+      </span>
+    </div>
+    <a class="studio-intro-skip" href="#/portfolio">直接查看作品</a>
+    <noscript><a class="studio-intro-noscript" href="./projects/campus-landscape.html">直接查看作品</a></noscript>
+  </div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

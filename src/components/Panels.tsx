@@ -151,7 +151,7 @@ export function HotspotPanel() {
       title: '代表作品',
       body: '探索我的设计项目',
       cta: '查看全部作品 →',
-      action: () => setOverlay('case-preview'),
+      action: () => setOverlay('project-files'),
     },
     easel: {
       kicker: 'SKETCHBOOK',

@@ -1,8 +1,8 @@
-import { Component, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Component, useEffect, useMemo, type ReactNode } from 'react'
 import { useApp } from '@/store'
 import { Scene } from '@/three/Scene'
 import { Topbar } from '@/components/Topbar'
-import { EnvironmentControls, Hero, Guide, Loader } from '@/components/Hud'
+import { EnvironmentControls, Hero, Guide } from '@/components/Hud'
 import { HotspotPanel, OverviewModal } from '@/components/Panels'
 import { CabinetDrawer } from '@/components/CabinetDrawer'
 import { BookList } from '@/components/BookList'
@@ -33,6 +33,44 @@ function detectWebGL(): boolean {
   }
 }
 
+function useStudioIntro(ready: boolean) {
+  useEffect(() => {
+    const intro = document.getElementById('studio-intro')
+    if (!intro) return
+
+    const skipOnNavigation = () => {
+      if (window.location.hash && window.location.hash !== '#/') intro.remove()
+    }
+    skipOnNavigation()
+    if (!intro.isConnected) return
+    window.addEventListener('hashchange', skipOnNavigation)
+
+    let canceled = false
+    let removalTimer: number | undefined
+    if (ready) {
+      const letters = [...intro.querySelectorAll('.studio-intro-letter')]
+      const animations = letters.flatMap(letter => letter.getAnimations())
+      void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+        if (canceled || !intro.isConnected) return
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          intro.remove()
+          return
+        }
+        intro.classList.add('is-fading')
+        intro.setAttribute('aria-hidden', 'true')
+        intro.inert = true
+        removalTimer = window.setTimeout(() => intro.remove(), 520)
+      })
+    }
+
+    return () => {
+      canceled = true
+      window.clearTimeout(removalTimer)
+      window.removeEventListener('hashchange', skipOnNavigation)
+    }
+  }, [ready])
+}
+
 export default function App() {
   const webgl = useMemo(detectWebGL, [])
   const setWebgl = useApp((s) => s.setWebgl)
@@ -47,21 +85,15 @@ export default function App() {
 
   const fallback = useApp((s) => s.fallback)
   const ready = useApp((s) => s.ready)
-  const [loaderGone, setLoaderGone] = useState(false)
-  const homeSceneEnabled = true
-  useEffect(() => {
-    if (!ready) return
-    const t = setTimeout(() => setLoaderGone(true), 700)
-    return () => clearTimeout(t)
-  }, [ready])
+  useStudioIntro(ready || fallback || !webgl)
 
   useEffect(() => {
-    if (ready || !homeSceneEnabled) return
+    if (ready || fallback || !webgl) return
     const t = window.setTimeout(() => {
       useApp.getState().setReady(true)
     }, 8500)
     return () => window.clearTimeout(t)
-  }, [homeSceneEnabled, ready])
+  }, [fallback, ready, webgl])
 
   // 键盘：Esc 返回/关闭；1-3 进入页面；R 复位；←/→ 在聚焦间切换
   useEffect(() => {
@@ -99,7 +131,7 @@ export default function App() {
     <div className="site-shell">
       <section id="home" className="stage" aria-label="3D 个人工作室首页">
         <Atmosphere />
-        {homeSceneEnabled && <SceneBoundary><Scene onReady={() => useApp.getState().setReady(true)} /></SceneBoundary>}
+        <SceneBoundary><Scene onReady={() => useApp.getState().setReady(true)} /></SceneBoundary>
         <Topbar />
         <EnvironmentControls />
         <Hero />
@@ -120,7 +152,6 @@ export default function App() {
       <SitePages />
       <StudioExperiences />
       <MusicPlayer />
-      {homeSceneEnabled && !loaderGone && <Loader fading={ready} />}
     </div>
   )
 }

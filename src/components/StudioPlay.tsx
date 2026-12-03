@@ -3,6 +3,7 @@ import type { PointerEvent } from 'react'
 import { useApp } from '@/store'
 import { studioAudio } from '@/music'
 import { assetPath } from '@/assetPath'
+import { portfolioProjects } from '@/data/portfolio'
 import './StudioPlay.css'
 
 export function Atmosphere() {
@@ -43,7 +44,45 @@ export function StudioExperiences() {
     return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',keys,true);previous?.focus()}
   },[overlay])
   if(!['project-files','case-preview','draw'].includes(overlay||''))return null
-  return <div className="studio-experience-backdrop" onClick={e=>{if(e.target===e.currentTarget)close()}}><section ref={dialog} className={`studio-experience ${overlay}`} role="dialog" aria-modal="true" aria-label={overlay==='draw'?'画架涂鸦':overlay==='project-files'?'桌面项目文件':'798方案与现场'}><button className="experience-close" aria-label="关闭体验" onClick={close}>×</button>{overlay==='project-files'?<><p className="experience-kicker">ON MY DESK</p><h2>打开一份设计实践</h2><div className="project-folders"><button onClick={()=>useApp.getState().setOverlay('case-preview')}><img src={assetPath('/projects/798/hero-final.jpg')} alt="798艺术节现场"/><span>798 · 多觉共生</span><small>方案 / 现场 / 项目档案</small></button><a href="#/portfolio" onClick={close}><span>更多项目档案</span><small>项目 02 / 03 / 04 · 待补充</small></a><a href="#/projects" onClick={close}><span>我的实践经历</span><small>设计 / 研究 / 项目协同</small></a></div></>:overlay==='case-preview'?<><p className="experience-kicker">FROM CONCEPT TO REALITY</p><h2>798 · 从方案到现场</h2><div className="case-switch"><button aria-pressed={view==='render'} onClick={()=>setView('render')}>方案渲染</button><button aria-pressed={view==='site'} onClick={()=>setView('site')}>落地现场</button></div><img className="case-preview-image" src={assetPath(view==='render'?'/projects/798/render-immersive.jpg':'/projects/798/hero-final.jpg')} alt={view==='render'?'798项目方案渲染资料':'798主题展落地现场'}/><p className="case-context">{view==='render'?'方案阶段：空间氛围与三维设计表达':'落地阶段：展览现场与真实观众体验'} · 两张资料用于展示项目不同阶段。</p><a className="experience-link" href={assetPath('/projects/798.html')} target="_blank" rel="noopener noreferrer">查看完整项目介绍 ↗</a></>:<DrawPad key="drawing" initial={drawing} close={close}/>}</section></div>
+  return (
+    <div className="studio-experience-backdrop" onClick={e => { if (e.target === e.currentTarget) close() }}>
+      <section ref={dialog} className={`studio-experience ${overlay}`} role="dialog" aria-modal="true" aria-label={overlay === 'draw' ? '画架涂鸦' : overlay === 'project-files' ? '桌面项目文件' : '798方案与现场'}>
+        <button className="experience-close" aria-label="关闭体验" onClick={close}>×</button>
+        {overlay === 'project-files' ? (
+          <>
+            <h2>项目文件</h2>
+            <div className="project-folders">
+              <button onClick={() => useApp.getState().setOverlay('case-preview')}>
+                <img src={assetPath('/projects/798/hero-final.jpg')} alt="" />
+                <span>798 · 多觉共生</span>
+                <small>方案 / 现场 / 项目档案</small>
+              </button>
+              {portfolioProjects.map(({ slug, title, category }) => (
+                <a key={slug} href={assetPath(`/projects/${slug}.html`)}>
+                  <img src={assetPath(`/projects/${slug}/cover.webp`)} alt="" width="960" height="480" loading="lazy" />
+                  <span>{title}</span>
+                  <small>{category}</small>
+                </a>
+              ))}
+            </div>
+            <a className="experience-link" href="#/projects" onClick={close}>我的实践经历</a>
+          </>
+        ) : overlay === 'case-preview' ? (
+          <>
+            <p className="experience-kicker">FROM CONCEPT TO REALITY</p>
+            <h2>798 · 从方案到现场</h2>
+            <div className="case-switch">
+              <button aria-pressed={view === 'render'} onClick={() => setView('render')}>方案渲染</button>
+              <button aria-pressed={view === 'site'} onClick={() => setView('site')}>落地现场</button>
+            </div>
+            <img className="case-preview-image" src={assetPath(view === 'render' ? '/projects/798/render-immersive.jpg' : '/projects/798/hero-final.jpg')} alt={view === 'render' ? '798项目方案渲染资料' : '798主题展落地现场'} />
+            <p className="case-context">{view === 'render' ? '方案阶段：空间氛围与三维设计表达' : '落地阶段：展览现场与真实观众体验'} · 两张资料用于展示项目不同阶段。</p>
+            <a className="experience-link" href={assetPath('/projects/798.html')} target="_blank" rel="noopener noreferrer">查看完整项目介绍 ↗</a>
+          </>
+        ) : <DrawPad key="drawing" initial={drawing} close={close} />}
+      </section>
+    </div>
+  )
 }
 function DrawPad({initial,close}:{initial:string|null;close:()=>void}) {
   const canvas=useRef<HTMLCanvasElement>(null),down=useRef(false),[color,setColor]=useState('#655040'),[width,setWidth]=useState(5)
