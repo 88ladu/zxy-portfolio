@@ -226,9 +226,9 @@ function LeanArt({
 }
 
 function ProjectDisplay() {
-  return portfolioProjects.map(({ slug, title }, index) => (
+  return portfolioProjects.map(({ slug, title, cover }, index) => (
     <group key={slug} position={[index % 2 === 0 ? -.56 : .56, index < 2 ? .33 : -.28, .065]}>
-      <ProjectPrint cover={assetPath(`/projects/${slug}/cover.webp`)} />
+      <ProjectPrint cover={assetPath(`/projects/${cover}`)} />
       <Html position={[0, -.23, .015]} center zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
         <span className="display-label">{title}</span>
       </Html>
@@ -247,6 +247,11 @@ function ProjectPrint({ cover }: { cover: string }) {
         return
       }
       next.colorSpace = THREE.SRGBColorSpace
+      const aspect = next.image.width / next.image.height
+      const width = Math.min(1, 2 / aspect)
+      const height = Math.min(1, aspect / 2)
+      next.repeat.set(width, height)
+      next.offset.set((1 - width) / 2, (1 - height) / 2)
       loaded = next
       setTexture(next)
     })

@@ -23,3 +23,7 @@
 @media (max-width: 650px) {
   .gallery-secondary { grid-template-columns: 1fr; gap: 24px; }
 }
+
+@media (min-width: 900px) {
+  .gallery-secondary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+}

@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react'
 import { useApp } from '@/store'
 import { studioAudio } from '@/music'
 import { assetPath } from '@/assetPath'
-import { portfolioProjects } from '@/data/portfolio'
+import { featuredProject, otherProjects } from '@/data/portfolio'
 import './StudioPlay.css'
 
 export function Atmosphere() {
@@ -53,13 +53,13 @@ export function StudioExperiences() {
             <h2>项目文件</h2>
             <div className="project-folders">
               <button onClick={() => useApp.getState().setOverlay('case-preview')}>
-                <img src={assetPath('/projects/798/hero-final.jpg')} alt="" />
-                <span>798 · 多觉共生</span>
+                <img src={assetPath(`/projects/${featuredProject.cover}`)} alt="" />
+                <span>{featuredProject.title}</span>
                 <small>方案 / 现场 / 项目档案</small>
               </button>
-              {portfolioProjects.map(({ slug, title, category }) => (
+              {otherProjects.map(({ slug, title, category, cover }) => (
                 <a key={slug} href={assetPath(`/projects/${slug}.html`)}>
-                  <img src={assetPath(`/projects/${slug}/cover.webp`)} alt="" width="960" height="480" loading="lazy" />
+                  <img src={assetPath(`/projects/${cover}`)} alt="" width="960" height="480" loading="lazy" />
                   <span>{title}</span>
                   <small>{category}</small>
                 </a>
