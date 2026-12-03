@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#28251e">
+  <title>补园记 · 谐趣园寻趣图</title>
+  <link rel="stylesheet" href="./garden.css?v=12">
+  <link rel="stylesheet" href="./prologue.css?v=6">
+  <link rel="stylesheet" href="./shuqu.css?v=1">
+  <script defer src="./plan.js?v=10"></script>
+  <script defer src="./approach.js?v=8"></script>
+  <script defer src="./prologue.js?v=15"></script>
+  <script defer src="./paintings.js?v=12"></script>
+  <script defer src="./fallback-seasons.js?v=13"></script>
+  <script defer src="./shuqu.js?v=1"></script>
+</head>
+<body>
+  <div class="garden-view" id="garden-view">
+    <canvas class="world" id="garden-canvas" tabindex="-1" aria-label="谐趣园三维场景"></canvas>
+    <div class="fallback-view" id="fallback-view" data-shot="wide" hidden>
+      <img class="wide-shot" id="garden-overlook" src="./opening/garden-entry.webp?v=13" fetchpriority="low" loading="lazy" alt="从斜上方看谐趣园池水、曲廊与知鱼桥的三维画面">
+      <video class="flight-shot" id="garden-flight" src="./opening/to-gate.mp4?v=13" poster="./opening/garden-entry.webp?v=13" preload="none" muted playsinline aria-label="镜头从谐趣园全景下降到园门"></video>
+      <img class="season-shot" id="fallback-season-image" alt="">
+      <img class="gate-shot" id="garden-gate" src="./opening/garden-gate.webp?v=13" loading="lazy" alt="镜头抵达谐趣园园门">
+    </div>
+    <span class="bridge-label" id="bridge-label" hidden>知鱼桥</span>
+  </div>
+  <div class="fallback-tools panel" id="fallback-tools" hidden>
+    <button type="button" data-shuqu-open>书趣 · 湛清轩</button>
+    <button id="replay-fallback" type="button">重看序卷</button>
+    <button type="button" data-view-plan>平面对照</button>
+    <button type="button" id="fallback-hanyuan" aria-pressed="false">看涵远堂</button>
+    <button type="button" data-view-lattice>看窗格</button>
+    <button type="button" data-view-paintings>看彩画</button>
+    <div class="fallback-seasons" role="group" aria-label="四季全园预览">
+      <button type="button" data-still-season="0" aria-pressed="false">春</button>
+      <button type="button" data-still-season="1" aria-pressed="false">夏</button>
+      <button type="button" data-still-season="2" aria-pressed="false">秋</button>
+      <button type="button" data-still-season="3" aria-pressed="false">冬</button>
+    </div>
+    <p id="fallback-caption" aria-live="polite">园门 · 同机位预渲染</p>
+  </div>
+  <div id="garden-ui" inert>
+<aside class="left panel"><div class="eyebrow">颐和园 · 园中之园</div><h1 class="title">谐趣园</h1><p class="subtitle">园内自由漫游 · 数字复现</p><div class="season" role="group" aria-label="季节切换"><button data-season="0">春</button><button data-season="1">夏</button><button data-season="2">秋</button><button data-season="3">冬</button></div><p class="season-note" id="season-note" aria-live="polite"></p><div class="map-wrap"><canvas id="map" width="420" height="350" aria-label="北向游览图"></canvas></div><select id="spots" class="spot" aria-label="前往景点"></select><h2 class="place" id="place"></h2><p class="desc" id="desc"></p></aside>
+<nav class="right" aria-label="视角与操作"><button id="lock">鼠标漫游</button><button id="overview" aria-pressed="false">全园俯瞰</button><button id="reset">回园门</button><button type="button" data-view-paintings>看彩画</button><button type="button" data-view-lattice>看窗格</button><button type="button" data-shuqu-open>书趣 · 湛清轩</button><button id="info">复现依据</button><button id="replay-scroll">重看序卷</button></nav>
+<button class="shuqu-near" id="shuqu-near" type="button" data-shuqu-open hidden>
+  <span>湛清轩</span><strong>探访书趣</strong><kbd>E</kbd>
+</button>
+<div class="foot panel"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 自由行走　·　拖动鼠标转向　·　<kbd>Shift</kbd> 快走　·　<kbd>Esc</kbd> 释放鼠标</div><div class="cross"></div><div id="error" role="status"></div>
+<section class="help" id="help" hidden><article class="panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><h2 id="helpTitle">复现依据</h2><p>总平面以提供的黑白平面图和 20 米比例尺为基准，校正池岸、桥、建筑和道路。彩色示意图用于辨认地形与植物。涵远堂依据提供的实景照片与五间、前出廊和歇山顶的尺寸要求建模。其余建筑高度、地形高差和树高采用示意值。四季按同一游线进行物候与天气演绎。桥头散拼石与廊内错缝石板参照现场照片表现。乔木采用导入的六个悬铃木树形。种植位置、掇石、屋顶构件、漏窗纹样和积雪为示意。图面范围外的山林为背景示意。</p><ul><li>杨明菁《颐和园掇山研究》（2024），第48页图3-11。论文所用底图注明来自王其亨《中国古建筑测绘大系》。</li><li><a href="https://wwj.beijing.gov.cn/bjww/362679/362680/482911/607580/index.html" target="_blank" rel="noopener">北京市文物局 · 谐趣园修缮资料</a></li><li><a href="https://gygl.beijing.gov.cn/whgy/whgy_wsgc/201912/t20191206_885570.html" target="_blank" rel="noopener">北京市公园管理中心 · 颐和园的一座小院</a></li><li><a href="https://lyzz.visitbeijing.com.cn/news/detail?id=24225" target="_blank" rel="noopener">《旅游》杂志 · 霁清轩实景与分布图</a></li><li><a href="https://www.sohu.com/a/435520241_675626" target="_blank" rel="noopener">颐和园微览 · 谐趣园彩画实拍</a></li><li><a href="https://bjwb-app.bjd.com.cn/content/s68da1a20e4b0221b9bed8b88.html" target="_blank" rel="noopener">北京晚报 · 园中明珠谐趣园</a></li></ul><button type="button" data-view-plan>平面对照</button><button id="close">继续游园</button></article></section>
+
+<nav class="garden-touch" aria-label="触屏漫游">
+  <button type="button" data-walk="KeyW" aria-label="向前">↑</button>
+  <button type="button" data-walk="KeyA" aria-label="向左">←</button>
+  <button type="button" data-walk="KeyS" aria-label="后退">↓</button>
+  <button type="button" data-walk="KeyD" aria-label="向右">→</button>
+</nav>
+
+  </div>
+
+  <dialog class="shuqu" id="shuqu" aria-labelledby="shuqu-title">
+    <header class="sq-header">
+      <div class="sq-chapter">
+        <span class="sq-seal" aria-hidden="true">書趣</span>
+        <div><p>补园记 <span>·</span> 湛清轩</p><h2 id="shuqu-title">墨妙补壁</h2></div>
+      </div>
+      <div class="sq-header-actions">
+        <button type="button" class="sq-button sq-plain" id="sq-album" hidden>拓片图鉴</button>
+        <form method="dialog"><button type="submit" class="sq-button sq-plain" id="sq-close" autofocus>返回园中</button></form>
+      </div>
+    </header>
+    <ol class="sq-steps" aria-label="书趣进度">
+      <li data-sq-step="0"><span>壹</span> 寻石</li>
+      <li data-sq-step="1"><span>贰</span> 辨字</li>
+      <li data-sq-step="2"><span>叁</span> 嵌壁</li>
+      <li data-sq-step="3"><span>肆</span> 拓印</li>
+    </ol>
+
+    <section class="sq-scene" aria-label="湛清轩互动场景">
+      <div class="sq-shade" aria-hidden="true"></div>
+      <div class="sq-intro" id="sq-intro">
+        <p class="sq-kicker">湛清轩旧事</p>
+        <h3>石上余墨，<wbr>待人来寻。</h3>
+        <p>湛清轩原是墨妙轩。旧壁曾嵌《墨妙轩法帖》，如今石已散佚。拾起三块残石，补回旧壁的一角。</p>
+        <button type="button" class="sq-button sq-primary" id="sq-start">执镜寻石</button>
+      </div>
+      <div class="sq-hunt" id="sq-hunt" hidden aria-label="寻石镜">
+        <div class="sq-aim" aria-hidden="true"></div>
+        <div class="sq-pins" id="sq-pins"></div>
+        <span class="sq-scene-label">湛清轩 <span>·</span> 内景演绎</span>
+      </div>
+
+      <div class="sq-wall" id="sq-wall" hidden>
+        <header><p class="sq-kicker">墨妙轩旧壁</p><h3 id="sq-wall-title">辨字归处</h3></header>
+        <div class="sq-sockets" id="sq-sockets"></div>
+        <p class="sq-wall-note" id="sq-wall-note"></p>
+      </div>
+
+      <div class="sq-rubbing" id="sq-rubbing" hidden>
+        <div class="sq-rubbing-text">
+          <p class="sq-kicker">宣纸覆石 · 墨包轻扑</p>
+          <h3>留一纸墨痕</h3>
+          <p>在宣纸上来回扑墨，让刻字浮出来。完成后，拓片可存入图鉴。</p>
+          <label for="sq-ink">着墨 <span id="sq-ink-number">0%</span></label>
+          <progress id="sq-ink" max="100" value="0"></progress>
+          <button type="button" class="sq-button sq-plain" id="sq-dab">轻扑墨包</button>
+        </div>
+        <div class="sq-paper"><canvas id="sq-paper" width="800" height="520" aria-label="宣纸拓印区域"></canvas></div>
+      </div>
+
+      <div class="sq-album" id="sq-album-view" hidden>
+        <img id="sq-print" alt="湛清轩《墨妙轩法帖》互动纪念拓片">
+        <div>
+          <p class="sq-kicker">拓片图鉴</p>
+          <h3>墨妙轩拓片</h3>
+          <div class="sq-album-choices" id="sq-album-choices" role="group" aria-label="已收藏的拓片"></div>
+          <p id="sq-album-status">拓片已入图鉴，可保存 PNG。</p>
+          <details>
+            <summary>到展场继续补壁</summary>
+            <p id="sq-offline"></p>
+          </details>
+          <a class="sq-button sq-primary" id="sq-download" download="shuqu-rubbing.png">下载拓片</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="sq-ledger">
+      <div class="sq-inventory">
+        <div class="sq-inventory-label"><h3>石匣</h3><p id="sq-count">0 / 3</p></div>
+        <div class="sq-tray" id="sq-tray"></div>
+      </div>
+      <div class="sq-guide">
+        <p id="sq-message" aria-live="polite"></p>
+        <div class="sq-controls">
+          <button type="button" class="sq-button sq-plain" id="sq-hint" hidden>线索</button>
+          <button type="button" class="sq-button sq-primary" id="sq-next" hidden></button>
+          <button type="button" class="sq-button sq-plain" id="sq-reset" hidden>重拓一张</button>
+        </div>
+      </div>
+    </footer>
+
+    <details class="sq-notes">
+      <summary>石刻小志 · 史料与演绎</summary>
+      <p>乾隆命人将所选古人墨迹钩摹上石，汇为四卷《墨妙轩法帖》，承接《三希堂法帖》。乾隆时墨妙轩壁间曾置续刻，嘉庆改园时改建为湛清轩。</p>
+      <p>墨妙轩原刻已佚，轩内另有题刻乾隆诗作的御制石屏。法帖刻石供展读与传拓，御制石屏则留下园中题咏。</p>
+      <p>场景、藏石点、槽位与纪念拓片为交互演绎，采用馆藏题签、题跋作为辨字线索。线下联动为展陈方案。</p>
+      <ul>
+        <li><a href="https://bjwb-app.bjd.com.cn/content/s68da1a20e4b0221b9bed8b88.html" target="_blank" rel="noopener">《北京晚报》· 园中明珠谐趣园</a></li>
+        <li><a href="https://digitalarchive.npm.gov.tw/Collection/Detail/27032?dep=P" target="_blank" rel="noopener">台北故宫博物院 · 《墨妙轩法帖》第一册</a></li>
+        <li><a href="https://digitalarchive.npm.gov.tw/Collection/Detail/16801?dep=P" target="_blank" rel="noopener">台北故宫博物院 · 《何平叔景福殿赋》乾隆御题</a></li>
+        <li><a href="https://digitalarchive.npm.gov.tw/Collection/Detail/31190?dep=P" target="_blank" rel="noopener">台北故宫博物院 · 《墨妙轩法帖》卷四群臣题跋</a></li>
+        <li><a href="https://zh.wikisource.org/zh-hans/国朝宫史/36" target="_blank" rel="noopener">《国朝宫史》卷三十六 · 御刻墨妙轩法帖</a></li>
+      </ul>
+    </details>
+  </dialog>
+
+  <dialog class="paintings" id="paintings" aria-labelledby="paintings-title">
+    <header>
+      <div>
+        <h2 id="paintings-title">游廊彩画</h2>
+        <p>澄爽斋至瞩新楼南廊段</p>
+      </div>
+      <form method="dialog"><button autofocus aria-label="关闭彩画">关闭</button></form>
+    </header>
+    <div class="painting-grid">
+      <figure>
+        <img src="./materials/inkstone.webp" loading="lazy" alt="东坡赏砚，苏东坡手捧砚台，童子随侍身侧">
+        <figcaption>东坡赏砚</figcaption>
+      </figure>
+      <figure>
+        <img src="./materials/zhongkui.webp" loading="lazy" alt="钟馗嫁妹，钟馗与送亲人物立于桥栏旁">
+        <figcaption>钟馗嫁妹</figcaption>
+      </figure>
+    </div>
+    <p class="painting-credit">图片提供 易明。图片刊载于颐和园微览，廊段参见易明《颐和园谐趣园彩画故事全集》。模型中同廊段具体梁位为示意。<a href="https://www.sohu.com/a/435520241_675626" rel="noopener" target="_blank">查看原文</a></p>
+    <figure class="frieze-sample">
+      <img src="./materials/corridor-frieze.webp" width="1904" height="78" loading="lazy" alt="青蓝梁枋上三组山水开光和几何边饰">
+      <figcaption>廊枋纹样 · 模型贴图参考</figcaption>
+    </figure>
+  </dialog>
+
+  <dialog class="paintings image-reference" id="plan-comparison" aria-labelledby="plan-comparison-title">
+    <header>
+      <div>
+        <h2 id="plan-comparison-title">平面对照</h2>
+        <p>模型总平面叠加在黑白底图上。涵远堂采用实景参考给定的尺度。</p>
+      </div>
+      <form method="dialog"><button autofocus aria-label="关闭平面对照">关闭</button></form>
+    </header>
+    <figure>
+      <img src="./opening/plan-overlay.webp?v=9" alt="黑白底图上叠加同一比例尺的模型水域、建筑轮廓、道路和知鱼桥" loading="lazy">
+      <figcaption>蓝线为水岸，赭线为建筑轮廓，绿线为游线，朱线为知鱼桥。</figcaption>
+    </figure>
+  </dialog>
+
+  <dialog class="paintings image-reference" id="lattice-reference" aria-labelledby="lattice-title">
+    <header>
+      <div>
+        <h2 id="lattice-title">涵远堂窗格</h2>
+        <p>临池立面 · 模型近景</p>
+      </div>
+      <form method="dialog"><button autofocus aria-label="关闭窗格近景">关闭</button></form>
+    </header>
+    <figure>
+      <img src="./opening/hanyuan-lattice.webp?v=12" width="1320" height="880" alt="上层浅灰蓝、下层深青的槛窗，每扇有左右两组竖向格心" loading="lazy">
+      <figcaption>每扇槛窗的左右双列格心，以及檐下横披的横芯和竖芯。</figcaption>
+    </figure>
+  </dialog>
+
+  <section class="prologue" id="prologue" aria-labelledby="scroll-title">
+    <header class="folio-heading">
+      <p>补园记</p>
+      <h1 id="scroll-title">寻趣图</h1>
+    </header>
+    <div class="scroll-shell">
+      <figure class="scroll-folio">
+        <img id="scroll-art" src="./opening/xunqu-scroll-clean.webp" srcset="./opening/xunqu-scroll-clean-1200.webp 1200w, ./opening/xunqu-scroll-clean.webp 1881w" sizes="min(90vw, 1170px)" fetchpriority="high" alt="旧绢上的谐趣园寻趣图，画面可见环池亭廊、知鱼桥和题款">
+      </figure>
+      <span class="scroll-roll scroll-roll-left" aria-hidden="true"></span>
+      <span class="scroll-roll scroll-roll-right" aria-hidden="true"></span>
+    </div>
+    <div class="prologue-controls">
+      <button class="enter-garden" id="enter-garden" type="button" disabled>入画</button>
+      <p id="scroll-status" role="status">正在准备画卷…</p>
+    </div>
+  </section>
+  <noscript>请启用 JavaScript 以展开图卷。</noscript>
+</body>
+</html>

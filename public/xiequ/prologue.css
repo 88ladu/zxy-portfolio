@@ -1,0 +1,209 @@
+html { background: #25221b; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  --view-width: min(87vw, 105vh, 1360px);
+  --view-height: calc(var(--view-width) / 1.5);
+  --view-center: 51%;
+  background: radial-gradient(ellipse at 50% 47%, #504638 0%, #353026 68%, #25221b 100%);
+}
+.garden-view, .scroll-shell {
+  position: fixed;
+  width: var(--view-width);
+  height: var(--view-height);
+  left: 50%;
+  top: var(--view-center);
+  transform: translate(-50%, -50%);
+}
+.garden-view { overflow: hidden; }
+#garden-view .world {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+#garden-view .world[hidden] { display: none; }
+body[data-entry="waiting"] .garden-view,
+body[data-entry="unfolding"] .garden-view,
+body[data-entry="painting"] .garden-view,
+body[data-entry="failed"] .garden-view { opacity: 0; }
+.fallback-view, .fallback-view img, .fallback-view video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fallback-view img, .fallback-view video { object-fit: cover; }
+.fallback-view [class$="-shot"] { visibility: hidden; }
+.fallback-view[data-shot="wide"] .wide-shot,
+.fallback-view[data-shot="flight"] .wide-shot,
+.fallback-view[data-shot="gate"] .wide-shot,
+.fallback-view[data-shot="flight"] .flight-shot,
+.fallback-view[data-shot="gate"][data-gate-ready] .gate-shot { visibility: visible; }
+.fallback-tools {
+  position: fixed;
+  z-index: 5;
+  bottom: max(15px, env(safe-area-inset-bottom));
+  left: max(15px, env(safe-area-inset-left));
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 10px;
+  max-width: 93vw;
+  font-size: .87rem;
+}
+.fallback-tools p { margin: 0; color: #e3e0d5; }
+.fallback-tools button {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #cfbe955c;
+  border-radius: 4px;
+  background: transparent;
+}
+.fallback-tools[hidden], .fallback-view[hidden], .bridge-label[hidden] { display: none; }
+
+.bridge-label {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 13px));
+  pointer-events: none;
+  border: 1px solid #f2e6c69c;
+  border-radius: 2px;
+  background: #26342beb;
+  padding: 5px 9px;
+  color: #fff4d8;
+  font-size: clamp(.75rem, 1.3vw, .9rem);
+  letter-spacing: .1em;
+}
+.bridge-label::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  height: 12px;
+  border-left: 1px solid #fff1d3;
+}
+
+.prologue {
+  --unrolled-left: 99%;
+  --ink-opacity: 1;
+  --roller-opacity: 1;
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  isolation: isolate;
+  color: #f6e7cc;
+  font-family: "STKaiti", "Kaiti SC", KaiTi, "Songti SC", "Noto Serif CJK SC", serif;
+}
+.prologue[hidden] { display: none; }
+.folio-heading {
+  position: absolute;
+  bottom: calc(100% - var(--view-center) + var(--view-height) / 2 + clamp(12px, 3vh, 29px));
+  inset-inline: 0;
+  text-align: center;
+  line-height: 1.12;
+}
+.folio-heading p {
+  margin: 0 0 5px;
+  color: #dac7a2;
+  letter-spacing: .24em;
+  font-size: .91rem;
+}
+.folio-heading h1 {
+  margin: 0;
+  padding-left: .25em;
+  font-size: clamp(1.75rem, 4.6vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: .25em;
+}
+.scroll-folio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(0 0 0 var(--unrolled-left));
+  opacity: var(--ink-opacity);
+  background: #ddcaa4;
+}
+.scroll-folio img { display: block; width: 100%; height: 100%; object-fit: contain; }
+body:not([data-entry]) .scroll-folio { animation: show-painting 0s 1s forwards; }
+@keyframes show-painting { to { clip-path: inset(0); } }
+.scroll-roll {
+  position: absolute;
+  width: clamp(10px, 1.35vw, 18px);
+  top: -5px;
+  bottom: -5px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  opacity: var(--roller-opacity);
+  background: linear-gradient(90deg, #4c3927, #80613f 33%, #ad875d 63%, #5f432e 94%);
+  box-shadow: 1px 0 5px #1e170d91;
+  pointer-events: none;
+}
+.scroll-roll::before, .scroll-roll::after {
+  content: "";
+  position: absolute;
+  inset-inline: -1px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #34291e, #66503b 54%, #302319 96%);
+  border-inline: 1px solid #71563a;
+}
+.scroll-roll::before { top: -4px; }
+.scroll-roll::after { bottom: -4px; }
+.scroll-roll-left { left: var(--unrolled-left); }
+.scroll-roll-right { left: 100%; }
+.prologue-controls {
+  position: absolute;
+  top: calc(var(--view-center) + var(--view-height) / 2 + clamp(22px, 4.2vh, 43px));
+  inset-inline: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.enter-garden {
+  border: 1px solid #dfcda394;
+  border-radius: 2px;
+  background: #27291f;
+  color: #f6e9ce;
+  padding: 10px 25px 10px calc(25px + .22em);
+  min-height: 45px;
+  letter-spacing: .23em;
+  font-size: 1.06rem;
+  transition: opacity .2s ease;
+}
+.enter-garden:disabled { visibility: hidden; opacity: 0; }
+.enter-garden:hover { border-color: #f5dfb3; background: #34372a; }
+#scroll-status { margin: 0; color: #f4e5cd; font-size: .91rem; }
+#scroll-status:empty { display: none; }
+.prologue .folio-heading { opacity: var(--roller-opacity); }
+body[data-entry="overlook"] .scroll-shell,
+body[data-entry="flyover"] .scroll-shell,
+body[data-entry="landing"] .scroll-shell,
+body[data-entry="overlook"] .folio-heading,
+body[data-entry="flyover"] .folio-heading,
+body[data-entry="landing"] .folio-heading { visibility: hidden; }
+#garden-ui { transition: opacity .4s ease; }
+#garden-ui[inert] { opacity: 0; visibility: hidden; }
+
+.garden-touch { display: none; }
+@media (pointer: coarse) {
+  #lock,.foot { display: none; }
+  .garden-touch {
+    display: grid;
+    position: fixed;
+    z-index: 2;
+    bottom: max(20px, calc(env(safe-area-inset-bottom) + 10px));
+    left: max(13px, calc(env(safe-area-inset-left) + 7px));
+    grid-template-columns: repeat(3, 44px);
+    gap: 4px;
+    touch-action: none;
+  }
+  .garden-touch button { height: 44px; border: 1px solid #e9e4cc55; color: #f7f2e3; background: #192925e9; border-radius: 4px; touch-action: none; }
+  .garden-touch button:first-child { grid-column: 2; }
+  .garden-touch button:nth-child(2) { grid-column: 1; }
+  .garden-touch button:active { background: #465b4d; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prologue *,#garden-ui { transition: none; }
+}
